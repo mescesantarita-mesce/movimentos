@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MESCE - Resumo do Caixa</title>
+  <link rel="icon" href="https://iili.io/CQEddFI.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --azul-celeste: #7ec8e3;
+      --azul-claro: #eaf6fc;
+      --azul-medio: #38b6ff;
+      --azul-profundo: #0b5394;
+      --azul-escuro: #083a6b;
+      --texto: #1b2a35;
+      --texto-suave: #5a7486;
+      --branco: #ffffff;
+      --fundo: #ffffff;
+      --fundo-2: #f2f8fc;
+      --borda: #cfe6f2;
+      --entrada: #0d6b2d;
+      --entrada-fundo: #e6f4ea;
+      --saida: #b71c1c;
+      --saida-fundo: #fdecea;
+      --sombra: 0 6px 24px rgba(11, 83, 148, 0.12);
+      --raio: 16px;
+    }
+
+    body {
+      font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+      color: var(--texto);
+      background:
+        radial-gradient(1100px 500px at 85% -10%, rgba(56, 182, 255, 0.35), transparent 60%),
+        radial-gradient(900px 450px at -10% 0%, rgba(126, 200, 227, 0.30), transparent 60%),
+        linear-gradient(180deg, #f2fafd 0%, #e7f4fa 100%);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Cabeçalho */
+    .cabecalho {
+      background: linear-gradient(120deg, var(--azul-escuro) 0%, var(--azul-profundo) 45%, var(--azul-medio) 100%);
+      color: var(--branco);
+      box-shadow: 0 4px 20px rgba(11, 83, 148, 0.35);
+      padding: 14px 20px;
+    }
+    .cabecalho-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      width: 64px; height: 64px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.9);
+      background: var(--branco);
+      flex-shrink: 0;
+    }
+    .titulos h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .titulos p {
+      font-size: 0.85rem;
+      font-weight: 300;
+      opacity: 0.92;
+    }
+
+    /* Conteúdo */
+    .conteudo {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    /* Avisos */
+    .aviso {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .aviso-info { background: var(--azul-claro); color: var(--azul-profundo); }
+    .aviso-sucesso { background: var(--entrada-fundo); color: var(--entrada); }
+    .aviso-erro { background: var(--saida-fundo); color: var(--saida); }
+    .aviso-alerta { background: #fff3cd; color: #856404; }
+
+    /* Cartões */
+    .cartao {
+      background: var(--branco);
+      border-radius: var(--raio);
+      box-shadow: var(--sombra);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .cartao-titulo {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--azul-profundo);
+      margin-bottom: 14px;
+    }
+
+    /* Cards do resumo */
+    .grade-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card-label {
+      font-size: 0.85rem;
+      color: #3a5060;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .card-valor {
+      font-size: 1.7rem;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .card-valor.entrada { color: #0d6b2d; }
+    .card-valor.saida { color: #b71c1c; }
+    .card-detalhe {
+      font-size: 0.78rem;
+      color: #5a7486;
+      margin-top: 2px;
+    }
+    .card-saldo {
+      border-left: 5px solid var(--azul-medio);
+      background: linear-gradient(135deg, #ffffff 0%, #eaf6fc 100%);
+    }
+    .card-entrada {
+      border-left: 5px solid #0d6b2d;
+      background: linear-gradient(135deg, #ffffff 0%, #e6f4ea 100%);
+    }
+    .card-saida {
+      border-left: 5px solid #b71c1c;
+      background: linear-gradient(135deg, #ffffff 0%, #fdecea 100%);
+    }
+
+    /* Filtros */
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .campo-flex { flex: 1; min-width: 150px; }
+    .campo-flex label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--texto-suave);
+      margin-bottom: 4px;
+    }
+    .campo-flex select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--branco);
+    }
+
+    /* Tabela */
+    .tabela-wrapper { overflow-x: auto; }
+    .tabela-resumo {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .tabela-resumo th {
+      background: var(--azul-claro);
+      color: var(--azul-profundo);
+      font-weight: 600;
+      padding: 10px 14px;
+      text-align: left;
+      position: sticky;
+      top: 0;
+    }
+    .tabela-resumo td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--borda);
+    }
+    .tabela-resumo tbody tr:hover {
+      background: var(--fundo-2);
+    }
+    .col-valor { text-align: right; }
+    .col-detalhe {
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--texto-suave);
+      font-style: italic;
+    }
+    .badge-entrada, .badge-saida {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-entrada { background: var(--entrada-fundo); color: var(--entrada); }
+    .badge-saida { background: var(--saida-fundo); color: var(--saida); }
+    .tabela-resumo td.entrada, .tabela-resumo td.saida {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .dica {
+      text-align: center;
+      color: var(--texto-suave);
+      padding: 20px;
+    }
+
+    /* Rodapé */
+    .rodape {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.78rem;
+      color: var(--texto-suave);
+      margin-top: 20px;
+    }
+
+    /* Responsivo */
+    @media (max-width: 600px) {
+      .cabecalho-inner { flex-wrap: wrap; justify-content: center; text-align: center; }
+      .titulos h1 { font-size: 1rem; }
+      .grade-cards { grid-template-columns: 1fr; }
+      .controles { flex-direction: column; }
+      .campo-flex { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="cabecalho">
+    <div class="cabecalho-inner">
+      <img class="logo" src="https://iili.io/CQEddFI.jpg" alt="Logo MESCE">
+      <div class="titulos">
+        <h1>Ministros Extraordinários da Sagrada Comunhão Eucarística</h1>
+        <p>Resumo do Caixa</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <div class="aviso" id="aviso" role="alert"></div>
+
+    <div class="grade-cards" id="cards"></div>
+
+    <div class="cartao">
+      <h2 class="cartao-titulo">Filtros</h2>
+      <div class="controles">
+        <div class="campo campo-flex">
+          <label for="filtro-ano">Ano</label>
+          <select id="filtro-ano"></select>
+        </div>
+        <div class="campo campo-flex">
+          <label for="filtro-mes">Mês</label>
+          <select id="filtro-mes"></select>
+        </div>
+        <div class="campo campo-flex">
+          <label for="filtro-conta">Conta</label>
+          <select id="filtro-conta"></select>
+        </div>
+        <div class="campo campo-flex">
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo">
+            <option value="">Todos</option>
+            <option value="Entrada">Entradas</option>
+            <option value="Saída">Saídas</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h2 class="cartao-titulo" id="titulo-lancamentos">Lançamentos</h2>
+      <div class="tabela-wrapper" id="tabela-wrapper">
+        <p class="dica">Carregando dados...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    MESCE &mdash; Ministros Extraordinários da Sagrada Comunhão Eucarística
+  </footer>
+
+  <script>
+    const CONFIG = {
+      APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwmfSWWGnW3MFF2cT3KBa2yHHnhODg6nfhJLdzP2FlSPLGFSKSYKM95MSeRCLLI0MV6/exec",
+      CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRC6561Bdzo400OphYtIUNKiJKNolwAMW2fa60PUm35-xxLgrhLtnKMmmRtMXyKBya9yiTI3PWtQWrl/pub?output=csv"
+    };
+
+    const MESES = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+
+    const aviso = document.getElementById('aviso');
+    let transacoes = [];
+    let anosDisponiveis = [];
+    let contasDisponiveis = [];
+
+    function formatarBRL(n) {
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function mostrarAviso(tipo, mensagem) {
+      aviso.className = 'aviso aviso-' + tipo;
+      aviso.textContent = mensagem;
+      aviso.style.display = 'block';
+    }
+
+    function parseCSV(texto) {
+      const resultado = [];
+      let linha = [], campo = '', dentro = false;
+      for (let i = 0; i < texto.length; i++) {
+        const c = texto[i];
+        if (c === '"') {
+          if (dentro && texto[i + 1] === '"') { campo += '"'; i++; }
+          else dentro = !dentro;
+        } else if (c === ',' && !dentro) {
+          linha.push(campo); campo = '';
+        } else if ((c === '\n' || c === '\r') && !dentro) {
+          if (c === '\r' && texto[i + 1] === '\n') i++;
+          linha.push(campo); resultado.push(linha);
+          linha = []; campo = '';
+        } else {
+          campo += c;
+        }
+      }
+      if (campo.length > 0 || linha.length > 0) { linha.push(campo); resultado.push(linha); }
+      return resultado.filter(function (l) { return l.some(function (c) { return c.trim() !== ''; }); });
+    }
+
+    function parseValor(v) {
+      if (typeof v === 'number') return v;
+      let s = String(v).trim();
+      if (!s) return 0;
+      s = s.replace(/[R$\s]/g, '');
+      s = s.replace(/\./g, '');
+      s = s.replace(',', '.');
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function normalizarMes(p) {
+      const s = String(p || '').trim();
+      if (!s) return '';
+      const inicio = s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+      if (MESES.indexOf(inicio) !== -1) return inicio;
+      return s;
+    }
+
+    function formatarDataObj(d) {
+      const dia = String(d.getUTCDate()).padStart(2, '0');
+      const mes = String(d.getUTCMonth() + 1).padStart(2, '0');
+      return dia + '/' + mes + '/' + d.getUTCFullYear();
+    }
+
+    function formatarData(v) {
+      if (v instanceof Date && !isNaN(v)) return formatarDataObj(v);
+      const s = String(v || '').trim();
+      if (!s) return '';
+      if (s.indexOf('T') !== -1) {
+        const d = new Date(s);
+        if (!isNaN(d)) return formatarDataObj(d);
+      }
+      return s;
+    }
+
+    function anoDeData(v) {
+      const partes = String(v || '').split('/');
+      if (partes.length === 3) {
+        const a = parseInt(partes[2], 10);
+        if (!isNaN(a)) return a;
+      }
+      return null;
+    }
+
+    function montarTransacao(linha) {
+      const data = formatarData(linha['Data']);
+      return {
+        data: data,
+        ano: anoDeData(data),
+        mesce: linha['Mesce'] || '',
+        valor: parseValor(linha['Valor']),
+        periodo: normalizarMes(linha['Período'] || linha['Periodo']),
+        conta: linha['Conta'] || '',
+        tipo: linha['Tipo'] || 'Entrada'
+      };
+    }
+
+    function ehSaida(t) {
+      return String(t.tipo || '').toLowerCase().indexOf('sa') === 0;
+    }
+
+    function carregarDados() {
+      mostrarAviso('info', 'Carregando dados da planilha...');
+
+      if (CONFIG.APPS_SCRIPT_URL) {
+        fetch(CONFIG.APPS_SCRIPT_URL, { method: 'GET' })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (!Array.isArray(json)) throw new Error('Resposta inesperada.');
+            transacoes = json.map(montarTransacao);
+            iniciar();
+          })
+          .catch(function () { carregarCSV(); });
+      } else {
+        carregarCSV();
+      }
+    }
+
+    function carregarCSV() {
+      fetch(CONFIG.CSV_URL)
+        .then(function (r) { return r.text(); })
+        .then(function (texto) {
+          const linhas = parseCSV(texto);
+          if (linhas.length <= 1) {
+            mostrarAviso('erro', 'A planilha está vazia.');
+            return;
+          }
+          const cabecalho = linhas[0].map(function (c) { return c.trim(); });
+          const idx = {
+            data: cabecalho.indexOf('Data'),
+            mesce: cabecalho.indexOf('Mesce'),
+            valor: cabecalho.indexOf('Valor'),
+            periodo: cabecalho.indexOf('Período') === -1 ? cabecalho.indexOf('Periodo') : cabecalho.indexOf('Período'),
+            conta: cabecalho.indexOf('Conta'),
+            tipo: cabecalho.indexOf('Tipo')
+          };
+          transacoes = [];
+          for (let i = 1; i < linhas.length; i++) {
+            const l = linhas[i];
+            transacoes.push(montarTransacao({
+              'Data': l[idx.data],
+              'Mesce': l[idx.mesce],
+              'Valor': l[idx.valor],
+              'Período': l[idx.periodo],
+              'Conta': l[idx.conta],
+              'Tipo': l[idx.tipo]
+            }));
+          }
+          iniciar();
+        })
+        .catch(function () {
+          mostrarAviso('erro', 'Não foi possível ler a planilha. Verifique sua conexão.');
+        });
+    }
+
+    function iniciar() {
+      aviso.style.display = 'none';
+
+      const anos = new Set();
+      const contas = new Set();
+      transacoes.forEach(function (t) {
+        if (t.ano) anos.add(t.ano);
+        if (t.conta) contas.add(t.conta);
+      });
+      anosDisponiveis = Array.from(anos).sort(function (a, b) { return b - a; });
+      contasDisponiveis = Array.from(contas).sort();
+
+      const selectAno = document.getElementById('filtro-ano');
+      selectAno.innerHTML = '<option value="">Todos</option>' +
+        anosDisponiveis.map(function (a) { return '<option value="' + a + '">' + a + '</option>'; }).join('');
+
+      const selectMes = document.getElementById('filtro-mes');
+      selectMes.innerHTML = '<option value="">Todos</option>' +
+        MESES.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join('');
+
+      const selectConta = document.getElementById('filtro-conta');
+      selectConta.innerHTML = '<option value="">Todas</option>' +
+        contasDisponiveis.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
+
+      document.getElementById('filtro-ano').addEventListener('change', renderizar);
+      document.getElementById('filtro-mes').addEventListener('change', renderizar);
+      document.getElementById('filtro-conta').addEventListener('change', renderizar);
+      document.getElementById('filtro-tipo').addEventListener('change', renderizar);
+
+      renderizar();
+    }
+
+    function filtrar() {
+      const ano = document.getElementById('filtro-ano').value;
+      const mes = document.getElementById('filtro-mes').value;
+      const conta = document.getElementById('filtro-conta').value;
+      const tipo = document.getElementById('filtro-tipo').value;
+
+      return transacoes.filter(function (t) {
+        if (ano && String(t.ano) !== ano) return false;
+        if (mes && t.periodo !== mes) return false;
+        if (conta && t.conta !== conta) return false;
+        if (tipo && ehSaida(t) !== (tipo === 'Saída')) return false;
+        return true;
+      });
+    }
+
+    function renderizar() {
+      const lista = filtrar();
+
+      let totalEntradas = 0;
+      let totalSaidas = 0;
+      lista.forEach(function (t) {
+        if (ehSaida(t)) totalSaidas += t.valor;
+        else totalEntradas += t.valor;
+      });
+      const saldo = totalEntradas - totalSaidas;
+
+      document.getElementById('cards').innerHTML =
+        '<div class="cartao card-saldo">' +
+          '<p class="card-label">Saldo</p>' +
+          '<p class="card-valor ' + (saldo >= 0 ? 'entrada' : 'saida') + '">' + formatarBRL(saldo) + '</p>' +
+        '</div>' +
+        '<div class="cartao card-entrada">' +
+          '<p class="card-label">Total Entradas</p>' +
+          '<p class="card-valor entrada">' + formatarBRL(totalEntradas) + '</p>' +
+          '<p class="card-detalhe">' + lista.filter(function (t) { return !ehSaida(t); }).length + ' lançamento(s)</p>' +
+        '</div>' +
+        '<div class="cartao card-saida">' +
+          '<p class="card-label">Total Saídas</p>' +
+          '<p class="card-valor saida">' + formatarBRL(totalSaidas) + '</p>' +
+          '<p class="card-detalhe">' + lista.filter(function (t) { return ehSaida(t); }).length + ' lançamento(s)</p>' +
+        '</div>';
+
+      document.getElementById('titulo-lancamentos').textContent =
+        'Lançamentos (' + lista.length + ')' ;
+
+      if (!lista.length) {
+        document.getElementById('tabela-wrapper').innerHTML = '<p class="dica">Nenhum lançamento encontrado para os filtros selecionados.</p>';
+        return;
+      }
+
+      const ordenados = lista.slice().sort(function (a, b) {
+        const pa = a.data.split('/');
+        const pb = b.data.split('/');
+        const da = pa[2] + pa[1] + pa[0];
+        const db = pb[2] + pb[1] + pb[0];
+        return db.localeCompare(da);
+      });
+
+      let html = '<table class="tabela-resumo">' +
+        '<thead><tr>' +
+          '<th>Data</th><th>Conta</th><th>Detalhe</th><th>Tipo</th><th class="col-valor">Valor</th>' +
+        '</tr></thead><tbody>';
+
+      ordenados.forEach(function (t) {
+        const tipoClasse = ehSaida(t) ? 'saida' : 'entrada';
+        const detalhe = ehSaida(t) && t.mesce ? t.mesce : '—';
+        html += '<tr>' +
+          '<td>' + t.data + '</td>' +
+          '<td>' + t.conta + '</td>' +
+          '<td class="col-detalhe">' + detalhe + '</td>' +
+          '<td><span class="badge-' + tipoClasse + '">' + (ehSaida(t) ? 'Saída' : 'Entrada') + '</span></td>' +
+          '<td class="col-valor ' + tipoClasse + '">' + formatarBRL(t.valor) + '</td>' +
+        '</tr>';
+      });
+
+      html += '</tbody></table>';
+      document.getElementById('tabela-wrapper').innerHTML = html;
+    }
+
+    carregarDados();
+  </script>
+</body>
+</html>
